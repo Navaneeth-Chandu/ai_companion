@@ -184,6 +184,7 @@ Plugins are single-file extensions auto-discovered by `core/plugin_loader.py` (f
 | File | Plugin | Description |
 |---|---|---|
 | `display_scanner.py` | `scan_display` | Capture & analyze the screen (`scan`), extract on-screen text (`ocr`), save screenshots (`save`), and inspect monitors/display backends (`info`) across Wayland, X11, Windows, and macOS |
+| `calculator.py` | `calculator` | Safe AST-based math evaluator (`+ - * / ^`, `sqrt`, `log`, trig, `factorial`, `pi`/`e`/`tau`) with exponent/factorial DoS guards |
 | `github_skills.py` | `github_skills` | Search, inspect, install, list, read, sync, and remove GitHub Agent Skills for Antigravity, Claude, Hermes, and LM Studio |
 | `_template.py` | — | Starter template for writing a new plugin |
 
@@ -248,7 +249,8 @@ ai_companion/
 │   ├── echo.py               # Self-echo guard
 │   ├── gemini.py             # Model ladder, deadlines, cooldowns & provider fallback
 │   ├── llm_client.py         # Shared LLM client helper
-│   ├── outcome.py            # Honest outcome formatting & untrusted-content wrapper
+│   ├── outcome.py            # Honest outcome formatting, untrusted-content wrapper & injection risk tags
+│   ├── security.py           # Zero-dependency secret redaction & prompt-injection scanner
 │   ├── confirm.py            # UI-issued confirmation gate
 │   ├── undo.py               # Shared undo stack
 │   ├── hotkey.py             # Push-to-talk hotkey handler
@@ -298,12 +300,13 @@ ai_companion/
 
 ---
 
-## Testing Providers (Offline)
+## Testing Providers & Security (Offline)
 
-To run the provider layer checks without network access or API keys:
+To run the offline checks without network access or API keys:
 
 ```bash
-python -m providers._tests
+python3 -m providers._tests
+python3 -m unittest discover -s tests -v
 ```
 
 ---
@@ -338,5 +341,7 @@ Runtime files and secrets are excluded by [.gitignore](.gitignore):
 | `core/face_model.obj` | [MediaPipe](https://github.com/google-ai-edge/mediapipe) canonical face model | Apache License 2.0 |
 
 This repository is based on the MARK open-source assistant project (Copyright © 2026 FatihMakes) and customized as **FRIDAY** (`Navaneeth-hacker/ai_companion`).
+
+Security helpers (`core/security.py`) and the safe AST calculator (`plugins/calculator.py`) were adapted from [OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (Apache License 2.0).
 
 Licensed under **[Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/)** — personal and non-commercial use only. See [LICENSE](LICENSE) for full terms.

@@ -226,7 +226,16 @@ def untrusted(source: str, content: str) -> str:
     text = text.replace(_CLOSE, "<<<END-UNTRUSTED-ESCAPED>>>")
     text = text.replace("<<<UNTRUSTED", "<<<UNTRUSTED-ESCAPED")
     label = re.sub(r"[^a-z0-9_-]", "", str(source or "external").lower())[:24]
-    return f"{_OPEN.format(source=label or 'external')}\n{text}\n{_CLOSE}"
+    header = _OPEN.format(source=label or "external")
+    try:
+        from core.security import scan_injection
+        scan = scan_injection(text)
+        if not scan.is_clean and scan.threat_level in ("medium", "high", "critical"):
+            names = ",".join(sorted({f.pattern_name for f in scan.findings}))[:80]
+            header = f"<<<UNTRUSTED source={label or 'external'} risk={scan.threat_level} patterns={names}>>>"
+    except Exception:
+        pass
+    return f"{header}\n{text}\n{_CLOSE}"
 
 
 _WRAP_RE = re.compile(r"<<<UNTRUSTED source=[^>]*>>>\n?(.*?)\n?<<<END UNTRUSTED>>>",

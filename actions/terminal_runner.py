@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Optional
 
 from core import confirm, outcome
+from core.security import redact_secrets
 
 _MAX_MODEL_OUTPUT = 3500
 _MAX_HUD_OUTPUT = 16000
@@ -125,15 +126,15 @@ def _execute_command(command: str, cwd: Path, timeout: int, player=None) -> str:
         return outcome.failed(
             "run_terminal",
             f"command timed out after {timeout} seconds",
-            command=command,
+            command=redact_secrets(command),
             cwd=str(cwd),
-            output=out_text[:_MAX_MODEL_OUTPUT],
+            output=redact_secrets(out_text[:_MAX_MODEL_OUTPUT]),
         )
     except Exception as exc:
-        return outcome.failed("run_terminal", str(exc), command=command, cwd=str(cwd))
+        return outcome.failed("run_terminal", str(exc), command=redact_secrets(command), cwd=str(cwd))
 
     hud_output = _format_combined_output(proc.stdout, proc.stderr, _MAX_HUD_OUTPUT)
-    model_output = _format_combined_output(proc.stdout, proc.stderr, _MAX_MODEL_OUTPUT)
+    model_output = redact_secrets(_format_combined_output(proc.stdout, proc.stderr, _MAX_MODEL_OUTPUT))
 
     if player:
         try:
@@ -145,7 +146,7 @@ def _execute_command(command: str, cwd: Path, timeout: int, player=None) -> str:
     if proc.returncode == 0:
         return outcome.done(
             "run_terminal",
-            command=command,
+            command=redact_secrets(command),
             cwd=str(cwd),
             exit_code=0,
             output=model_output,
@@ -153,7 +154,7 @@ def _execute_command(command: str, cwd: Path, timeout: int, player=None) -> str:
     return outcome.failed(
         "run_terminal",
         f"command exited with status {proc.returncode}",
-        command=command,
+        command=redact_secrets(command),
         cwd=str(cwd),
         exit_code=proc.returncode,
         output=model_output,
