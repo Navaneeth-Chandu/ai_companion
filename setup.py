@@ -71,6 +71,20 @@ def main() -> None:
           f"Python {sys.version_info[0]}.{sys.version_info[1]}")
     _check_python()
 
+    # On Debian/Ubuntu 24.04+ (PEP 668), pip refuses system-wide installs
+    # outside a virtual environment. Fail with a clear instruction instead of
+    # a raw CalledProcessError traceback.
+    in_venv = sys.prefix != sys.base_prefix
+    if OS == "Linux" and not in_venv:
+        marker = Path(sys.prefix) / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}" / "EXTERNALLY-MANAGED"
+        if marker.exists():
+            print("\n❌ This Linux Python environment is externally managed (PEP 668).")
+            print("   Create and activate a virtual environment first, then re-run setup:")
+            print("     python3 -m venv .venv")
+            print("     source .venv/bin/activate")
+            print("     python3 setup.py")
+            sys.exit(1)
+
     # requirements.txt filters OS-specific extras by itself via pip markers.
     _run("Installing Python dependencies (OS-specific extras auto-filtered)…",
          [sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])

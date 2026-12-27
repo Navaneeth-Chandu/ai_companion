@@ -54,20 +54,24 @@ FRIDAY runs as a single desktop application combining a live voice session with 
 ```bash
 git clone https://github.com/Navaneeth-hacker/ai_companion.git
 cd ai_companion
-python setup.py
-python main.py
+python3 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+python3 setup.py
+python3 main.py
 ```
 
 `setup.py` checks your Python version, installs only the packages in [requirements.txt](requirements.txt) that match your operating system, and installs Playwright browsers (`chromium` and `firefox`) for browser automation.
 
 On first launch, a setup overlay lets you enter your Gemini API key (saved to `config/api_keys.json`). If you prefer a local-only setup, configure **⚙ → ENGINE & PROVIDERS** instead — no Gemini key is required.
 
-You can also install dependencies manually:
+You can also install dependencies manually (inside your virtual environment):
 
 ```bash
 pip install -r requirements.txt
-python -m playwright install chromium firefox
+python3 -m playwright install chromium firefox
 ```
+
+> **Minimal / headless Linux note:** PyQt6 requires system libraries such as `libxkbcommon0`, `libegl1`, `libgl1`, and `libdbus-1-3` (already present on most desktop distros, but needed in minimal containers).
 
 ---
 
