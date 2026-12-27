@@ -84,6 +84,14 @@ def install_and_download(logger: Callable[[str], None] = print,
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
             )
             if r.returncode != 0:
+                full = ((r.stdout or "") + "\n" + (r.stderr or "")).strip()
+                low = full.lower()
+                if "onnxruntime" in low and ("no matching distribution" in low or "resolutionimpossible" in low):
+                    ver = f"{sys.version_info[0]}.{sys.version_info[1]}"
+                    return False, (
+                        f"openwakeword requires onnxruntime, which has no wheel for Python {ver}. "
+                        "Use Python 3.11–3.13 (for example: run ./setup.sh to create a Python 3.12 .venv)."
+                    )
                 tail = (r.stderr or r.stdout or "").strip().splitlines()[-1:] or [""]
                 return False, f"pip install failed: {tail[0][:160]}"
         # Download the pretrained melspectrogram/embedding + wake models.
