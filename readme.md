@@ -56,7 +56,7 @@ FRIDAY runs as a single desktop application combining a live voice session with 
 `setup.sh` creates `.venv` and runs `setup.py` inside it; `start.sh` runs `setup.sh` if `.venv` is missing and launches `main.py` from `.venv`. (Running `python3 setup.py` directly on PEP 668 Linux also auto-creates `.venv`.)
 
 ```bash
-git clone https://github.com/Navaneeth-hacker/ai_companion.git
+git clone https://github.com/Navaneeth-Chandu/ai_companion.git
 cd ai_companion
 ./setup.sh
 ./start.sh
@@ -65,7 +65,7 @@ cd ai_companion
 ### Manual / cross-platform
 
 ```bash
-git clone https://github.com/Navaneeth-hacker/ai_companion.git
+git clone https://github.com/Navaneeth-Chandu/ai_companion.git
 cd ai_companion
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -340,7 +340,7 @@ Runtime files and secrets are excluded by [.gitignore](.gitignore):
 |---|---|---|
 | `core/face_model.obj` | [MediaPipe](https://github.com/google-ai-edge/mediapipe) canonical face model | Apache License 2.0 |
 
-This repository is based on the MARK open-source assistant project (Copyright © 2026 FatihMakes) and customized as **FRIDAY** (`Navaneeth-hacker/ai_companion`).
+This repository is based on the MARK open-source assistant project (Copyright © 2026 FatihMakes) and customized as **FRIDAY** (`Navaneeth-Chandu/ai_companion`).
 
 Security helpers (`core/security.py`) and the safe AST calculator (`plugins/calculator.py`) were adapted from [OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (Apache License 2.0).
 
