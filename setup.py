@@ -72,18 +72,20 @@ def main() -> None:
     _check_python()
 
     # On Debian/Ubuntu 24.04+ (PEP 668), pip refuses system-wide installs
-    # outside a virtual environment. Fail with a clear instruction instead of
-    # a raw CalledProcessError traceback.
+    # outside a virtual environment. Automatically create .venv and re-run
+    # setup.py inside it so fresh-clone installs work cleanly.
     in_venv = sys.prefix != sys.base_prefix
     if OS == "Linux" and not in_venv:
         marker = Path(sys.prefix) / "lib" / f"python{sys.version_info[0]}.{sys.version_info[1]}" / "EXTERNALLY-MANAGED"
         if marker.exists():
-            print("\n❌ This Linux Python environment is externally managed (PEP 668).")
-            print("   Create and activate a virtual environment first, then re-run setup:")
-            print("     python3 -m venv .venv")
-            print("     source .venv/bin/activate")
-            print("     python3 setup.py")
-            sys.exit(1)
+            venv_dir = HERE / ".venv"
+            venv_py = venv_dir / "bin" / "python3"
+            if not venv_py.exists():
+                _run(f"Externally managed Python detected (PEP 668); creating {venv_dir}…",
+                     [sys.executable, "-m", "venv", str(venv_dir)])
+            print(f"\n↻ Re-running setup inside {venv_dir}…")
+            rc = subprocess.call([str(venv_py), str(Path(__file__).resolve()), *sys.argv[1:]])
+            sys.exit(rc)
 
     # requirements.txt filters OS-specific extras by itself via pip markers.
     _run("Installing Python dependencies (OS-specific extras auto-filtered)…",
@@ -134,7 +136,10 @@ def main() -> None:
         )
 
     print("\n✅ Setup complete!")
-    print("   1) Launch it:  python main.py")
+    if OS == "Linux":
+        print("   1) Launch it:  ./start.sh   (or: .venv/bin/python3 main.py)")
+    else:
+        print("   1) Launch it:  python main.py")
     print("   2) Paste your free Gemini API key when the setup screen appears.")
     print("   3) (Optional) Enable 'Hey Jarvis' from ⚙ → WAKE WORD.")
 

@@ -51,6 +51,19 @@ FRIDAY runs as a single desktop application combining a live voice session with 
 
 ## Quick Start
 
+### Linux (automatic `.venv`)
+
+`setup.sh` creates `.venv` and runs `setup.py` inside it; `start.sh` runs `setup.sh` if `.venv` is missing and launches `main.py` from `.venv`. (Running `python3 setup.py` directly on PEP 668 Linux also auto-creates `.venv`.)
+
+```bash
+git clone https://github.com/Navaneeth-hacker/ai_companion.git
+cd ai_companion
+./setup.sh
+./start.sh
+```
+
+### Manual / cross-platform
+
 ```bash
 git clone https://github.com/Navaneeth-hacker/ai_companion.git
 cd ai_companion
